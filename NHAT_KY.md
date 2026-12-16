@@ -2,8 +2,8 @@
 
 Mức AI: AI-2 (làm cùng Claude Code, ghi nhật ký).
 
-- Họ tên: (sinh viên tự điền)
-- Lớp: (sinh viên tự điền)
+- Họ tên: Bùi Xuân Huy Đức
+- Lớp: CNTT1
 - Bản Claude Code (`claude --version`): Chưa cài claude CLI (thực hiện với trợ lý AI trong IDE)
 - Chế độ đã dùng: Lập kế hoạch (Plan mode)
 - Ngày làm: 16/12/2026
