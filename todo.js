@@ -157,6 +157,25 @@ switch (command) {
     break;
   }
 
+  case 'delete': {
+    if (args.length !== 1) {
+      fail('Cần nhập đúng số của việc: node todo.js delete <số>');
+    }
+    const id = parseId(args[0]);
+    if (id === null) {
+      fail(`Số việc không hợp lệ: ${args[0]}`);
+    }
+    const data = loadData();
+    const index = data.todos.findIndex((t) => t.id === id);
+    if (index === -1) {
+      fail(`Không tìm thấy việc #${id}.`);
+    }
+    const [removed] = data.todos.splice(index, 1);
+    saveData(data);
+    console.log(`Đã xóa #${removed.id}: ${removed.title}`);
+    break;
+  }
+
   default:
-    fail('Cách dùng: node todo.js <add|list|done|rename> [tham số]');
+    fail('Cách dùng: node todo.js <add|list|done|rename|delete> [tham số]');
 }
