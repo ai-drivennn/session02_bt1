@@ -16,7 +16,7 @@ Cột "Bằng chứng" chép lệnh đã chạy (trong dấu backtick) và kết
 | Lần giao việc | Điều thấy | Bằng chứng: lệnh và kết quả | Xử lý |
 |---|---|---|---|
 | 0 | Kế hoạch đã bắt trước: dùng `path.join(__dirname, 'todos.json')`, từ chối tên chỉ có khoảng trắng, lưu `nextId` không tái sử dụng số; sau khi chạy không thấy chỗ hỏng | `node ../starter/kiem_thu/chay.js 0`: `# tests 8`, `# pass 8`, `# fail 0` | Giữ: đúng hợp đồng và qua 8/8 test |
-| 1 | ... | ... | ... |
+| 1 | Kế hoạch đã bắt trước: kiểm tra tên mới không rỗng/khoảng trắng, giữ nguyên trạng thái `[ ]`/`[x]` và số việc; không thấy chỗ hỏng | `node ../starter/kiem_thu/chay.js 1`: `# tests 12`, `# pass 12`, `# fail 0` | Giữ: chỉ thêm nhánh `rename`, 12/12 test qua |
 | 2 | ... | ... | ... |
 | 3 | ... | ... | ... |
 
@@ -27,6 +27,6 @@ Ghi ngay khi agent báo xong, trước khi sửa gì.
 | Lần | Tệp bị đổi (`git status --short`) | Test ngay sau khi agent xong (`# pass` / `# tests`) | Test sau khi xử lý | Số lượt gửi cho agent | Số lần quay lui |
 |---|---|---|---|---|---|
 | 0 | 1 tệp mới (todo.js) | 8 / 8 | 8 / 8 | 1 | 0 |
-| 1 | ... | ... | ... | ... | ... |
+| 1 | 1 tệp sửa (todo.js) | 12 / 12 | 12 / 12 | 1 | 0 |
 | 2 | ... | ... | ... | ... | ... |
 | 3 | ... | ... | ... | ... | ... |
