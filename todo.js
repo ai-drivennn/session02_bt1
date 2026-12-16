@@ -1,0 +1,100 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const DATA_FILE = path.join(__dirname, 'todos.json');
+
+function loadData() {
+  if (!fs.existsSync(DATA_FILE)) {
+    return { nextId: 1, todos: [] };
+  }
+  const raw = fs.readFileSync(DATA_FILE, 'utf8');
+  if (!raw.trim()) {
+    return { nextId: 1, todos: [] };
+  }
+  const parsed = JSON.parse(raw);
+  if (Array.isArray(parsed)) {
+    const maxId = parsed.reduce((m, t) => Math.max(m, t.id || 0), 0);
+    return { nextId: maxId + 1, todos: parsed };
+  }
+  return {
+    nextId: typeof parsed.nextId === 'number' ? parsed.nextId : 1,
+    todos: Array.isArray(parsed.todos) ? parsed.todos : [],
+  };
+}
+
+function saveData(data) {
+  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2) + '\n', 'utf8');
+}
+
+function fail(message) {
+  console.log(message);
+  process.exit(1);
+}
+
+function parseId(arg) {
+  if (!arg || !/^\d+$/.test(arg)) return null;
+  const id = Number(arg);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+const [, , command, ...args] = process.argv;
+
+switch (command) {
+  case 'add': {
+    const title = args[0];
+    if (typeof title !== 'string' || title.trim() === '') {
+      fail('Tên việc không được rỗng.');
+    }
+    if (args.length > 1) {
+      fail(`Tham số không hợp lệ: ${args.slice(1).join(' ')}`);
+    }
+    const data = loadData();
+    const id = data.nextId;
+    data.nextId += 1;
+    data.todos.push({ id, title, done: false });
+    saveData(data);
+    console.log(`Đã thêm #${id}: ${title}`);
+    break;
+  }
+
+  case 'list': {
+    if (args.length > 0) {
+      fail(`Lệnh list không nhận tham số.`);
+    }
+    const data = loadData();
+    if (data.todos.length === 0) {
+      console.log('Chưa có việc nào.');
+      break;
+    }
+    const sorted = [...data.todos].sort((a, b) => a.id - b.id);
+    for (const item of sorted) {
+      const mark = item.done ? 'x' : ' ';
+      console.log(`#${item.id} [${mark}] ${item.title}`);
+    }
+    break;
+  }
+
+  case 'done': {
+    if (args.length !== 1) {
+      fail('Cần nhập đúng số của việc: node todo.js done <số>');
+    }
+    const id = parseId(args[0]);
+    if (id === null) {
+      fail(`Số việc không hợp lệ: ${args[0]}`);
+    }
+    const data = loadData();
+    const item = data.todos.find((t) => t.id === id);
+    if (!item) {
+      fail(`Không tìm thấy việc #${id}.`);
+    }
+    item.done = true;
+    saveData(data);
+    console.log(`Đã xong #${item.id}: ${item.title}`);
+    break;
+  }
+
+  default:
+    fail('Cách dùng: node todo.js <add|list|done> [tham số]');
+}
