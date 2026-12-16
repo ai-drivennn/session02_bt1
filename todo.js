@@ -31,21 +31,45 @@ function parseId(arg) {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
+function isRealDate(str) {
+  if (typeof str !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+  const [y, m, d] = str.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 const [, , cmd, ...args] = process.argv;
 
 switch (cmd) {
   case 'add': {
-    const title = args[0];
+    let title = null;
+    let due = null;
+    for (let i = 0; i < args.length; i += 1) {
+      const a = args[i];
+      if (a === '--due') {
+        if (due !== null) fail('Chỉ được truyền --due một lần.');
+        const val = args[i + 1];
+        if (val === undefined) fail('Thiếu ngày sau --due (dạng YYYY-MM-DD).');
+        if (!isRealDate(val)) fail(`Ngày hạn không hợp lệ: ${val}`);
+        due = val;
+        i += 1;
+      } else if (a.startsWith('-')) {
+        fail(`Tham số không hợp lệ: ${a}`);
+      } else if (title === null) {
+        title = a;
+      } else {
+        fail(`Tham số thừa: ${a}`);
+      }
+    }
     if (typeof title !== 'string' || title.trim() === '') {
       fail('Tên việc không được rỗng.');
-    }
-    if (args.length > 1) {
-      fail(`Tham số không hợp lệ: ${args.slice(1).join(' ')}`);
     }
     const data = loadData();
     const id = data.nextId;
     data.nextId += 1;
-    data.items.push({ id, title, done: false });
+    const item = { id, title, done: false };
+    if (due !== null) item.due = due;
+    data.items.push(item);
     saveData(data);
     console.log(`Đã thêm #${id}: ${title}`);
     break;
@@ -58,7 +82,8 @@ switch (cmd) {
       break;
     }
     for (const item of [...data.items].sort((a, b) => a.id - b.id)) {
-      console.log(`#${item.id} [${item.done ? 'x' : ' '}] ${item.title}`);
+      const dueSuffix = item.due ? ` (hạn ${item.due})` : '';
+      console.log(`#${item.id} [${item.done ? 'x' : ' '}] ${item.title}${dueSuffix}`);
     }
     break;
   }
